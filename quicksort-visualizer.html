@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickSort Visualizer</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 40px;
+        max-width: 800px;
+        width: 100%;
+      }
+
+      h1 {
+        color: #667eea;
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 2.5em;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 0.95em;
+      }
+
+      .input-section {
+        margin-bottom: 30px;
+      }
+
+      label {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 1.1em;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1em;
+        transition: border-color 0.3s;
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .hint {
+        color: #888;
+        font-size: 0.85em;
+        margin-top: 8px;
+        font-style: italic;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      button {
+        flex: 1;
+        padding: 15px 30px;
+        font-size: 1.1em;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .btn-sort {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-sort:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-clear {
+        background: #e0e0e0;
+        color: #333;
+      }
+
+      .btn-clear:hover {
+        background: #d0d0d0;
+        transform: translateY(-2px);
+      }
+
+      .btn-random {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+      }
+
+      .btn-random:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      .result-section {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+      }
+
+      .result-section h2 {
+        color: #667eea;
+        margin-bottom: 15px;
+        font-size: 1.3em;
+      }
+
+      .array-display {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+        min-height: 60px;
+        font-family: "Courier New", monospace;
+        font-size: 1.2em;
+        color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .array-display.empty {
+        color: #999;
+        font-style: italic;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      .number-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-weight: 600;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        border: 2px solid #e0e0e0;
+      }
+
+      .stat-label {
+        color: #888;
+        font-size: 0.85em;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .stat-value {
+        color: #667eea;
+        font-size: 1.5em;
+        font-weight: 700;
+      }
+
+      .error {
+        background: #fee;
+        color: #c33;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border-left: 4px solid #c33;
+        display: none;
+      }
+
+      .error.show {
+        display: block;
+        animation: shake 0.5s;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+
+      .success {
+        background: #efe;
+        color: #2a2;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border-left: 4px solid #2a2;
+        display: none;
+      }
+
+      .success.show {
+        display: block;
+        animation: slideIn 0.5s;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .info-section {
+        background: #e8eaf6;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+      }
+
+      .info-section h3 {
+        color: #667eea;
+        margin-bottom: 10px;
+      }
+
+      .info-section ul {
+        list-style-position: inside;
+        color: #555;
+        line-height: 1.8;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 1.8em;
+        }
+
+        .button-group {
+          flex-direction: column;
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🚀 QuickSort Visualizer</h1>
+      <p class="subtitle">
+        Sort arrays of numbers with the QuickSort algorithm
+      </p>
+
+      <div class="error" id="error"></div>
+      <div class="success" id="success"></div>
+
+      <div class="input-section">
+        <label for="arrayInput">Enter Numbers:</label>
+        <input
+          type="text"
+          id="arrayInput"
+          placeholder="e.g., 64, 34, 25, 12, 22, 11, 90"
+          autocomplete="off"
+        />
+        <p class="hint">
+          💡 Enter numbers separated by commas, spaces, or both
+        </p>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-sort" onclick="sortArray()">⚡ Sort Array</button>
+        <button class="btn-random" onclick="generateRandom()">
+          🎲 Random Array
+        </button>
+        <button class="btn-clear" onclick="clearAll()">🗑️ Clear</button>
+      </div>
+
+      <div class="result-section">
+        <h2>📥 Original Array</h2>
+        <div class="array-display empty" id="originalArray">
+          Enter numbers above to get started
+        </div>
+      </div>
+
+      <div class="result-section">
+        <h2>📤 Sorted Array</h2>
+        <div class="array-display empty" id="sortedArray">
+          Click "Sort Array" to see the result
+        </div>
+      </div>
+
+      <div class="stats" id="stats" style="display: none">
+        <div class="stat-card">
+          <div class="stat-label">Array Size</div>
+          <div class="stat-value" id="arraySize">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Time (ms)</div>
+          <div class="stat-value" id="sortTime">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Min Value</div>
+          <div class="stat-value" id="minValue">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Max Value</div>
+          <div class="stat-value" id="maxValue">-</div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3>ℹ️ About QuickSort</h3>
+        <ul>
+          <li>
+            <strong>Time Complexity:</strong> O(n log n) average, O(n²) worst
+            case
+          </li>
+          <li><strong>Space Complexity:</strong> O(log n) due to recursion</li>
+          <li>
+            <strong>Algorithm:</strong> Divide-and-conquer using partitioning
+          </li>
+          <li>
+            <strong>In-place:</strong> Yes, sorts without extra array space
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      // QuickSort Implementation
+      function partition(arr, low, high) {
+        const pivot = arr[high];
+        let i = low - 1;
+
+        for (let j = low; j < high; j++) {
+          if (arr[j] < pivot) {
+            i++;
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+        }
+
+        [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+        return i + 1;
+      }
+
+      function quickSort(arr, low = 0, high = arr.length - 1) {
+        if (low < high) {
+          const pivotIndex = partition(arr, low, high);
+          quickSort(arr, low, pivotIndex - 1);
+          quickSort(arr, pivotIndex + 1, high);
+        }
+        return arr;
+      }
+
+      // Parse input string to array of numbers
+      function parseInput(input) {
+        // Remove extra spaces and split by comma, space, or both
+        const numbers = input
+          .trim()
+          .split(/[\s,]+/)
+          .filter((item) => item !== "")
+          .map((item) => parseFloat(item));
+
+        // Check if all items are valid numbers
+        if (numbers.some((num) => isNaN(num))) {
+          throw new Error("Invalid input! Please enter only numbers.");
+        }
+
+        return numbers;
+      }
+
+      // Display array with badges
+      function displayArray(arr, elementId) {
+        const element = document.getElementById(elementId);
+
+        if (!arr || arr.length === 0) {
+          element.className = "array-display empty";
+          element.textContent = "No data";
+          return;
+        }
+
+        element.className = "array-display";
+        element.innerHTML = arr
+          .map((num) => `<span class="number-badge">${num}</span>`)
+          .join("");
+      }
+
+      // Show error message
+      function showError(message) {
+        const errorDiv = document.getElementById("error");
+        errorDiv.textContent = "❌ " + message;
+        errorDiv.className = "error show";
+
+        setTimeout(() => {
+          errorDiv.className = "error";
+        }, 3000);
+      }
+
+      // Show success message
+      function showSuccess(message) {
+        const successDiv = document.getElementById("success");
+        successDiv.textContent = "✅ " + message;
+        successDiv.className = "success show";
+
+        setTimeout(() => {
+          successDiv.className = "success";
+        }, 3000);
+      }
+
+      // Update statistics
+      function updateStats(arr, time) {
+        document.getElementById("stats").style.display = "grid";
+        document.getElementById("arraySize").textContent = arr.length;
+        document.getElementById("sortTime").textContent = time.toFixed(3);
+        document.getElementById("minValue").textContent = Math.min(...arr);
+        document.getElementById("maxValue").textContent = Math.max(...arr);
+      }
+
+      // Main sort function
+      function sortArray() {
+        try {
+          const input = document.getElementById("arrayInput").value;
+
+          if (!input.trim()) {
+            showError("Please enter some numbers first!");
+            return;
+          }
+
+          // Parse input
+          const originalArray = parseInput(input);
+
+          if (originalArray.length === 0) {
+            showError("Array is empty!");
+            return;
+          }
+
+          if (originalArray.length > 1000) {
+            showError("Array too large! Please enter 1000 numbers or less.");
+            return;
+          }
+
+          // Display original array
+          displayArray(originalArray, "originalArray");
+
+          // Sort array and measure time
+          const arrayToSort = [...originalArray];
+          const startTime = performance.now();
+          quickSort(arrayToSort);
+          const endTime = performance.now();
+          const sortTime = endTime - startTime;
+
+          // Display sorted array
+          displayArray(arrayToSort, "sortedArray");
+
+          // Update statistics
+          updateStats(arrayToSort, sortTime);
+
+          // Show success message
+          showSuccess(
+            `Successfully sorted ${originalArray.length} numbers in ${sortTime.toFixed(3)}ms!`,
+          );
+        } catch (error) {
+          showError(error.message);
+          console.error("Error:", error);
+        }
+      }
+
+      // Generate random array
+      function generateRandom() {
+        const size = Math.floor(Math.random() * 15) + 5; // 5-20 numbers
+        const max = 100;
+        const randomArray = Array.from({ length: size }, () =>
+          Math.floor(Math.random() * max),
+        );
+
+        document.getElementById("arrayInput").value = randomArray.join(", ");
+        showSuccess(`Generated ${size} random numbers!`);
+
+        // Auto-display the original array
+        displayArray(randomArray, "originalArray");
+        document.getElementById("sortedArray").className =
+          "array-display empty";
+        document.getElementById("sortedArray").textContent =
+          'Click "Sort Array" to see the result';
+        document.getElementById("stats").style.display = "none";
+      }
+
+      // Clear all
+      function clearAll() {
+        document.getElementById("arrayInput").value = "";
+        document.getElementById("originalArray").className =
+          "array-display empty";
+        document.getElementById("originalArray").textContent =
+          "Enter numbers above to get started";
+        document.getElementById("sortedArray").className =
+          "array-display empty";
+        document.getElementById("sortedArray").textContent =
+          'Click "Sort Array" to see the result';
+        document.getElementById("stats").style.display = "none";
+
+        // Clear messages
+        document.getElementById("error").className = "error";
+        document.getElementById("success").className = "success";
+      }
+
+      // Allow Enter key to sort
+      document
+        .getElementById("arrayInput")
+        .addEventListener("keypress", function (event) {
+          if (event.key === "Enter") {
+            sortArray();
+          }
+        });
+
+      // Auto-generate random array on page load
+      window.addEventListener("load", function () {
+        generateRandom();
+      });
+    </script>
+  </body>
+</html>

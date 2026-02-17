@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickSort Visualizer - Optimized with Step-by-Step Animation</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        color: #667eea;
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 2.5em;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 0.95em;
+      }
+
+      .badge {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 0.8em;
+        font-weight: bold;
+        margin-left: 10px;
+      }
+
+      .input-section {
+        margin-bottom: 25px;
+      }
+
+      label {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 1.1em;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1em;
+        transition: border-color 0.3s;
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .hint {
+        color: #888;
+        font-size: 0.85em;
+        margin-top: 8px;
+        font-style: italic;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      button {
+        padding: 12px 20px;
+        font-size: 1em;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+      }
+
+      .btn-warning {
+        background: #ff9800;
+        color: white;
+      }
+
+      .btn-warning:hover:not(:disabled) {
+        background: #f57c00;
+        transform: translateY(-2px);
+      }
+
+      .btn-success {
+        background: #4caf50;
+        color: white;
+      }
+
+      .btn-success:hover:not(:disabled) {
+        background: #388e3c;
+        transform: translateY(-2px);
+      }
+
+      .btn-light {
+        background: #e0e0e0;
+        color: #333;
+      }
+
+      .btn-light:hover:not(:disabled) {
+        background: #d0d0d0;
+        transform: translateY(-2px);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      .speed-control {
+        margin-bottom: 25px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+      }
+
+      .speed-control label {
+        margin-bottom: 10px;
+      }
+
+      .speed-options {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .speed-option {
+        flex: 1;
+        min-width: 80px;
+        padding: 10px;
+        text-align: center;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: white;
+      }
+
+      .speed-option:hover {
+        border-color: #667eea;
+        background: #f5f7ff;
+      }
+
+      .speed-option.active {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: bold;
+      }
+
+      .visualization {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 25px;
+        min-height: 200px;
+      }
+
+      .array-container {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 5px;
+        min-height: 150px;
+        margin-bottom: 20px;
+      }
+
+      .array-bar {
+        flex: 1;
+        max-width: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 5px 5px 0 0;
+        position: relative;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        padding-bottom: 5px;
+        min-height: 30px;
+      }
+
+      .array-bar.pivot {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        transform: scale(1.1);
+        box-shadow: 0 5px 15px rgba(240, 147, 251, 0.5);
+      }
+
+      .array-bar.comparing {
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        transform: translateY(-10px);
+      }
+
+      .array-bar.sorted {
+        background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+      }
+
+      .array-bar.swapping {
+        background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+        animation: swap 0.5s ease;
+      }
+
+      @keyframes swap {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      .status-panel {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+      }
+
+      .status-item {
+        margin-bottom: 10px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .status-label {
+        font-weight: 600;
+        color: #555;
+      }
+
+      .status-value {
+        color: #667eea;
+        font-weight: bold;
+      }
+
+      .legend {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 20px;
+        padding: 15px;
+        background: white;
+        border-radius: 10px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .legend-color {
+        width: 30px;
+        height: 20px;
+        border-radius: 4px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        border: 2px solid #e0e0e0;
+      }
+
+      .stat-label {
+        color: #888;
+        font-size: 0.85em;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .stat-value {
+        color: #667eea;
+        font-size: 1.8em;
+        font-weight: 700;
+      }
+
+      .info-box {
+        background: #e8eaf6;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+      }
+
+      .info-box h3 {
+        color: #667eea;
+        margin-bottom: 10px;
+      }
+
+      .info-box ul {
+        list-style-position: inside;
+        color: #555;
+        line-height: 1.8;
+      }
+
+      .message {
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .message.show {
+        display: block;
+        animation: slideIn 0.5s;
+      }
+
+      .message.success {
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-left: 4px solid #4caf50;
+      }
+
+      .message.error {
+        background: #ffebee;
+        color: #c62828;
+        border-left: 4px solid #f44336;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 1.8em;
+        }
+
+        .controls {
+          grid-template-columns: 1fr;
+        }
+
+        .array-bar {
+          max-width: 40px;
+          font-size: 0.85em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🚀 QuickSort Visualizer</h1>
+      <p class="subtitle">
+        Step-by-step visualization with Optimized QuickSort Algorithm
+        <span class="badge">ENHANCED</span>
+      </p>
+
+      <div class="message" id="message"></div>
+
+      <div class="input-section">
+        <label for="arrayInput">📊 Enter Numbers:</label>
+        <input
+          type="text"
+          id="arrayInput"
+          placeholder="e.g., 64, 34, 25, 12, 22, 11, 90"
+          autocomplete="off"
+        />
+        <p class="hint">
+          💡 Enter numbers separated by commas or spaces (max 30 numbers for
+          best visualization)
+        </p>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" onclick="startVisualization()">
+          ▶️ Visualize Sort
+        </button>
+        <button class="btn-success" onclick="instantSort()">
+          ⚡ Instant Sort
+        </button>
+        <button class="btn-secondary" onclick="generateRandom()">
+          🎲 Random Array
+        </button>
+        <button
+          class="btn-warning"
+          onclick="pauseResume()"
+          id="pauseBtn"
+          disabled
+        >
+          ⏸️ Pause
+        </button>
+        <button class="btn-light" onclick="reset()">🔄 Reset</button>
+      </div>
+
+      <div class="speed-control">
+        <label>⚙️ Animation Speed:</label>
+        <div class="speed-options">
+          <div class="speed-option" onclick="setSpeed(1000)" data-speed="1000">
+            🐌 Slow
+          </div>
+          <div
+            class="speed-option active"
+            onclick="setSpeed(500)"
+            data-speed="500"
+          >
+            🚶 Normal
+          </div>
+          <div class="speed-option" onclick="setSpeed(200)" data-speed="200">
+            🏃 Fast
+          </div>
+          <div class="speed-option" onclick="setSpeed(50)" data-speed="50">
+            ⚡ Lightning
+          </div>
+        </div>
+      </div>
+
+      <div class="visualization">
+        <h2 style="color: #667eea; margin-bottom: 20px; text-align: center">
+          Visual Array
+        </h2>
+        <div class="array-container" id="arrayContainer">
+          <p style="color: #999; text-align: center; width: 100%">
+            Enter numbers and click "Visualize Sort"
+          </p>
+        </div>
+
+        <div class="status-panel">
+          <div class="status-item">
+            <span class="status-label">Current Action:</span>
+            <span class="status-value" id="currentAction">Ready</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Comparisons:</span>
+            <span class="status-value" id="comparisons">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Swaps:</span>
+            <span class="status-value" id="swaps">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Recursion Depth:</span>
+            <span class="status-value" id="depth">0</span>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <div
+              class="legend-color"
+              style="
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+              "
+            ></div>
+            <span>Pivot</span>
+          </div>
+          <div class="legend-item">
+            <div
+              class="legend-color"
+              style="
+                background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+              "
+            ></div>
+            <span>Comparing</span>
+          </div>
+          <div class="legend-item">
+            <div
+              class="legend-color"
+              style="
+                background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+              "
+            ></div>
+            <span>Swapping</span>
+          </div>
+          <div class="legend-item">
+            <div
+              class="legend-color"
+              style="
+                background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+              "
+            ></div>
+            <span>Sorted</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid" style="display: none">
+        <div class="stat-card">
+          <div class="stat-label">Array Size</div>
+          <div class="stat-value" id="arraySize">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Time (ms)</div>
+          <div class="stat-value" id="sortTime">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Steps</div>
+          <div class="stat-value" id="totalSteps">0</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <h3>ℹ️ About Optimized QuickSort</h3>
+        <ul>
+          <li>
+            <strong>Algorithm:</strong> Optimized QuickSort with median-of-three
+            pivot selection
+          </li>
+          <li>
+            <strong>Time Complexity:</strong> O(n log n) average, O(n log n)
+            practical (median-of-three)
+          </li>
+          <li>
+            <strong>Space Complexity:</strong> O(log n) guaranteed (tail call
+            optimization)
+          </li>
+          <li>
+            <strong>Optimizations:</strong> Insertion sort for small arrays,
+            median-of-three pivot
+          </li>
+          <li>
+            <strong>Features:</strong> Visual step-by-step execution, adjustable
+            speed control
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      // ============================================
+      // OPTIMIZED QUICKSORT IMPLEMENTATION
+      // From quickSort-optimized.js
+      // ============================================
+
+      const INSERTION_SORT_THRESHOLD = 10;
+      let animationSteps = [];
+      let currentStepIndex = 0;
+      let animationSpeed = 500;
+      let isPaused = false;
+      let isAnimating = false;
+      let comparisons = 0;
+      let swaps = 0;
+      let maxDepth = 0;
+      let currentArray = [];
+
+      // Insertion sort for small arrays
+      function insertionSort(arr, low, high) {
+        for (let i = low + 1; i <= high; i++) {
+          const key = arr[i];
+          let j = i - 1;
+
+          animationSteps.push({
+            type: "insertion",
+            array: [...arr],
+            comparing: [i, j],
+            message: `Insertion sort: comparing ${arr[i]} with ${arr[j]}`,
+          });
+
+          while (j >= low && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            swaps++;
+            animationSteps.push({
+              type: "swap",
+              array: [...arr],
+              swapping: [j, j + 1],
+              message: `Insertion sort: moving ${arr[j]} right`,
+            });
+            j--;
+            comparisons++;
+          }
+          arr[j + 1] = key;
+        }
+      }
+
+      // Median-of-three pivot selection
+      function medianOfThree(arr, low, high) {
+        const mid = Math.floor((low + high) / 2);
+
+        animationSteps.push({
+          type: "median-selection",
+          array: [...arr],
+          comparing: [low, mid, high],
+          message: `Selecting median of three: ${arr[low]}, ${arr[mid]}, ${arr[high]}`,
+        });
+
+        if (arr[low] > arr[mid]) {
+          [arr[low], arr[mid]] = [arr[mid], arr[low]];
+          swaps++;
+        }
+        if (arr[low] > arr[high]) {
+          [arr[low], arr[high]] = [arr[high], arr[low]];
+          swaps++;
+        }
+        if (arr[mid] > arr[high]) {
+          [arr[mid], arr[high]] = [arr[high], arr[mid]];
+          swaps++;
+        }
+
+        [arr[mid], arr[high - 1]] = [arr[high - 1], arr[mid]];
+        return high - 1;
+      }
+
+      // Optimized partition
+      function optimizedPartition(arr, low, high) {
+        if (high - low > 2) {
+          medianOfThree(arr, low, high);
+        }
+
+        const pivot = arr[high];
+        let i = low - 1;
+
+        animationSteps.push({
+          type: "partition-start",
+          array: [...arr],
+          pivot: high,
+          range: [low, high],
+          message: `Starting partition with pivot ${pivot} at index ${high}`,
+        });
+
+        for (let j = low; j < high; j++) {
+          comparisons++;
+          animationSteps.push({
+            type: "compare",
+            array: [...arr],
+            comparing: [j],
+            pivot: high,
+            message: `Comparing ${arr[j]} with pivot ${pivot}`,
+          });
+
+          if (arr[j] < pivot) {
+            i++;
+            if (i !== j) {
+              [arr[i], arr[j]] = [arr[j], arr[i]];
+              swaps++;
+              animationSteps.push({
+                type: "swap",
+                array: [...arr],
+                swapping: [i, j],
+                pivot: high,
+                message: `Swapping ${arr[j]} and ${arr[i]}`,
+              });
+            }
+          }
+        }
+
+        [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+        swaps++;
+
+        animationSteps.push({
+          type: "pivot-place",
+          array: [...arr],
+          pivot: i + 1,
+          message: `Placing pivot ${pivot} at final position ${i + 1}`,
+        });
+
+        return i + 1;
+      }
+
+      // Optimized QuickSort with visualization
+      function quickSortOptimizedVisualize(
+        arr,
+        low = 0,
+        high = arr.length - 1,
+        depth = 0,
+      ) {
+        maxDepth = Math.max(maxDepth, depth);
+
+        while (low < high) {
+          animationSteps.push({
+            type: "recursion",
+            array: [...arr],
+            range: [low, high],
+            depth: depth,
+            message: `QuickSort range [${low}, ${high}], depth: ${depth}`,
+          });
+
+          if (high - low < INSERTION_SORT_THRESHOLD) {
+            insertionSort(arr, low, high);
+            animationSteps.push({
+              type: "sorted-range",
+              array: [...arr],
+              range: [low, high],
+              message: `Range [${low}, ${high}] sorted with insertion sort`,
+            });
+            break;
+          }
+
+          const pivotIndex = optimizedPartition(arr, low, high);
+
+          if (pivotIndex - low < high - pivotIndex) {
+            quickSortOptimizedVisualize(arr, low, pivotIndex - 1, depth + 1);
+            low = pivotIndex + 1;
+          } else {
+            quickSortOptimizedVisualize(arr, pivotIndex + 1, high, depth + 1);
+            high = pivotIndex - 1;
+          }
+        }
+
+        return arr;
+      }
+
+      // Parse input
+      function parseInput(input) {
+        const numbers = input
+          .trim()
+          .split(/[\s,]+/)
+          .filter((item) => item !== "")
+          .map((item) => parseFloat(item));
+
+        if (numbers.some((num) => isNaN(num))) {
+          throw new Error("Invalid input! Please enter only numbers.");
+        }
+
+        if (numbers.length > 30) {
+          throw new Error(
+            "Too many numbers! Please enter 30 or fewer for best visualization.",
+          );
+        }
+
+        if (numbers.length === 0) {
+          throw new Error("Please enter at least one number.");
+        }
+
+        return numbers;
+      }
+
+      // Render array as bars
+      function renderArray(arr, highlights = {}) {
+        const container = document.getElementById("arrayContainer");
+        container.innerHTML = "";
+
+        const maxValue = Math.max(...arr);
+        const minValue = Math.min(...arr);
+        const range = maxValue - minValue || 1;
+
+        arr.forEach((value, index) => {
+          const bar = document.createElement("div");
+          bar.className = "array-bar";
+
+          // Calculate height (30% to 100% of container)
+          const heightPercent = 30 + ((value - minValue) / range) * 70;
+          bar.style.height = `${heightPercent}%`;
+
+          // Apply highlighting
+          if (highlights.pivot === index) {
+            bar.classList.add("pivot");
+          } else if (
+            highlights.comparing &&
+            highlights.comparing.includes(index)
+          ) {
+            bar.classList.add("comparing");
+          } else if (
+            highlights.swapping &&
+            highlights.swapping.includes(index)
+          ) {
+            bar.classList.add("swapping");
+          } else if (
+            highlights.sorted &&
+            index >= highlights.sorted[0] &&
+            index <= highlights.sorted[1]
+          ) {
+            bar.classList.add("sorted");
+          }
+
+          bar.textContent = value;
+          bar.title = `Index: ${index}, Value: ${value}`;
+          container.appendChild(bar);
+        });
+      }
+
+      // Show message
+      function showMessage(text, type = "success") {
+        const messageEl = document.getElementById("message");
+        messageEl.textContent = text;
+        messageEl.className = `message ${type} show`;
+        setTimeout(() => messageEl.classList.remove("show"), 3000);
+      }
+
+      // Update statistics
+      function updateStats() {
+        document.getElementById("comparisons").textContent = comparisons;
+        document.getElementById("swaps").textContent = swaps;
+        document.getElementById("depth").textContent = maxDepth;
+      }
+
+      // Animation player
+      async function playAnimation() {
+        isAnimating = true;
+        document.getElementById("pauseBtn").disabled = false;
+
+        for (
+          currentStepIndex = 0;
+          currentStepIndex < animationSteps.length;
+          currentStepIndex++
+        ) {
+          while (isPaused) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          }
+
+          const step = animationSteps[currentStepIndex];
+
+          // Render array with highlights
+          const highlights = {};
+          if (step.pivot !== undefined) highlights.pivot = step.pivot;
+          if (step.comparing) highlights.comparing = step.comparing;
+          if (step.swapping) highlights.swapping = step.swapping;
+          if (step.range && step.type === "sorted-range")
+            highlights.sorted = step.range;
+
+          renderArray(step.array, highlights);
+          document.getElementById("currentAction").textContent = step.message;
+          updateStats();
+
+          await new Promise((resolve) => setTimeout(resolve, animationSpeed));
+        }
+
+        // Final render - mark all as sorted
+        renderArray(currentArray, { sorted: [0, currentArray.length - 1] });
+        document.getElementById("currentAction").textContent =
+          "✅ Sorting Complete!";
+
+        isAnimating = false;
+        document.getElementById("pauseBtn").disabled = true;
+        document.getElementById("pauseBtn").innerHTML = "⏸️ Pause";
+        isPaused = false;
+      }
+
+      // Start visualization
+      async function startVisualization() {
+        try {
+          const input = document.getElementById("arrayInput").value;
+          currentArray = parseInput(input);
+
+          // Reset
+          animationSteps = [];
+          comparisons = 0;
+          swaps = 0;
+          maxDepth = 0;
+          currentStepIndex = 0;
+          isPaused = false;
+
+          // Generate animation steps
+          const startTime = performance.now();
+          const arrayCopy = [...currentArray];
+          quickSortOptimizedVisualize(arrayCopy, 0, arrayCopy.length - 1, 0);
+          const endTime = performance.now();
+
+          // Update final stats
+          document.getElementById("statsGrid").style.display = "grid";
+          document.getElementById("arraySize").textContent =
+            currentArray.length;
+          document.getElementById("sortTime").textContent = (
+            endTime - startTime
+          ).toFixed(3);
+          document.getElementById("totalSteps").textContent =
+            animationSteps.length;
+
+          // Play animation
+          showMessage(
+            `Starting visualization with ${animationSteps.length} steps...`,
+            "success",
+          );
+          await playAnimation();
+        } catch (error) {
+          showMessage(error.message, "error");
+        }
+      }
+
+      // Instant sort (no animation)
+      function instantSort() {
+        try {
+          const input = document.getElementById("arrayInput").value;
+          currentArray = parseInput(input);
+
+          animationSteps = [];
+          comparisons = 0;
+          swaps = 0;
+          maxDepth = 0;
+
+          const startTime = performance.now();
+          quickSortOptimizedVisualize(
+            [...currentArray],
+            0,
+            currentArray.length - 1,
+            0,
+          );
+          const endTime = performance.now();
+
+          // Get the final sorted array from last step
+          const sortedArray = animationSteps[animationSteps.length - 1].array;
+
+          renderArray(sortedArray, { sorted: [0, sortedArray.length - 1] });
+          document.getElementById("currentAction").textContent =
+            "✅ Instantly Sorted!";
+
+          document.getElementById("statsGrid").style.display = "grid";
+          document.getElementById("arraySize").textContent =
+            currentArray.length;
+          document.getElementById("sortTime").textContent = (
+            endTime - startTime
+          ).toFixed(3);
+          document.getElementById("totalSteps").textContent =
+            animationSteps.length;
+
+          updateStats();
+          showMessage(
+            `Sorted ${currentArray.length} numbers in ${(endTime - startTime).toFixed(3)}ms`,
+            "success",
+          );
+        } catch (error) {
+          showMessage(error.message, "error");
+        }
+      }
+
+      // Generate random array
+      function generateRandom() {
+        const size = Math.floor(Math.random() * 15) + 8; // 8-22 numbers
+        const max = 100;
+        const randomArray = Array.from(
+          { length: size },
+          () => Math.floor(Math.random() * max) + 1,
+        );
+
+        document.getElementById("arrayInput").value = randomArray.join(", ");
+        currentArray = randomArray;
+        renderArray(randomArray);
+        document.getElementById("currentAction").textContent =
+          "Random array generated";
+        showMessage(`Generated ${size} random numbers`, "success");
+      }
+
+      // Pause/Resume
+      function pauseResume() {
+        isPaused = !isPaused;
+        const btn = document.getElementById("pauseBtn");
+        btn.innerHTML = isPaused ? "▶️ Resume" : "⏸️ Pause";
+      }
+
+      // Reset
+      function reset() {
+        animationSteps = [];
+        comparisons = 0;
+        swaps = 0;
+        maxDepth = 0;
+        currentStepIndex = 0;
+        isPaused = false;
+        isAnimating = false;
+
+        document.getElementById("arrayInput").value = "";
+        document.getElementById("arrayContainer").innerHTML =
+          '<p style="color: #999; text-align: center; width: 100%;">Enter numbers and click "Visualize Sort"</p>';
+        document.getElementById("currentAction").textContent = "Ready";
+        document.getElementById("statsGrid").style.display = "none";
+        document.getElementById("pauseBtn").disabled = true;
+        document.getElementById("pauseBtn").innerHTML = "⏸️ Pause";
+
+        updateStats();
+        showMessage("Reset complete", "success");
+      }
+
+      // Set animation speed
+      function setSpeed(speed) {
+        animationSpeed = speed;
+        document.querySelectorAll(".speed-option").forEach((option) => {
+          option.classList.remove("active");
+          if (parseInt(option.dataset.speed) === speed) {
+            option.classList.add("active");
+          }
+        });
+      }
+
+      // Enter key support
+      document
+        .getElementById("arrayInput")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") {
+            startVisualization();
+          }
+        });
+
+      // Initialize with random array
+      window.addEventListener("load", generateRandom);
+    </script>
+  </body>
+</html>
