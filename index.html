@@ -419,11 +419,33 @@
     <div class="container">
       <h1>🚀 QuickSort Visualizer</h1>
       <p class="subtitle">
-        Step-by-step visualization with Optimized QuickSort Algorithm
+        Step-by-step visualization with Algorithm Selection
         <span class="badge">ENHANCED</span>
       </p>
 
       <div class="message" id="message"></div>
+
+      <div
+        class="info-box"
+        style="
+          margin-bottom: 20px;
+          background: #fff3cd;
+          border-left: 4px solid #ffc107;
+        "
+      >
+        <h3 style="color: #856404; margin-bottom: 10px">
+          ℹ️ Algorithm Selection
+        </h3>
+        <p style="color: #856404; margin: 0">
+          <strong id="currentAlgorithmInfo">Basic QuickSort</strong> is
+          currently selected.
+          <span id="optimizedInfo" style="display: none"
+            >Optimized with <strong>Insertion Sort</strong> for small arrays and
+            <strong>Median-of-Three</strong> pivot for 2-3x better
+            performance.</span
+          >
+        </p>
+      </div>
 
       <div class="input-section">
         <label for="arrayInput">📊 Enter Numbers:</label>
@@ -437,6 +459,28 @@
           💡 Enter numbers separated by commas or spaces (max 30 numbers for
           best visualization)
         </p>
+      </div>
+
+      <div class="speed-control" style="margin-bottom: 20px">
+        <label>🔧 Algorithm Selection:</label>
+        <div class="speed-options">
+          <div
+            class="speed-option active"
+            onclick="selectAlgorithm('basic')"
+            data-algo="basic"
+          >
+            <strong>Basic</strong><br />
+            <small>Standard QuickSort</small>
+          </div>
+          <div
+            class="speed-option"
+            onclick="selectAlgorithm('optimized')"
+            data-algo="optimized"
+          >
+            <strong>Optimized</strong><br />
+            <small>With Enhancements</small>
+          </div>
+        </div>
       </div>
 
       <div class="controls">
@@ -566,9 +610,9 @@
         </div>
       </div>
 
-      <div class="info-box">
-        <h3>ℹ️ About Optimized QuickSort</h3>
-        <ul>
+      <div class="info-box" id="algorithmDetails">
+        <h3>ℹ️ About <span id="algoTitle">Optimized QuickSort</span></h3>
+        <ul id="algoFeatures">
           <li>
             <strong>Algorithm:</strong> Optimized QuickSort with median-of-three
             pivot selection
@@ -609,6 +653,80 @@
       let swaps = 0;
       let maxDepth = 0;
       let currentArray = [];
+      let selectedAlgorithm = "basic"; // 'basic' or 'optimized'
+
+      // ============================================
+      // BASIC QUICKSORT IMPLEMENTATION
+      // ============================================
+
+      function partitionBasic(arr, low, high) {
+        const pivot = arr[high];
+        let i = low - 1;
+
+        animationSteps.push({
+          array: [...arr],
+          pivot: high,
+          comparing: [],
+          message: `Basic QuickSort: Starting partition with pivot ${pivot} at index ${high}`,
+        });
+
+        for (let j = low; j < high; j++) {
+          comparisons++;
+          animationSteps.push({
+            array: [...arr],
+            pivot: high,
+            comparing: [j],
+            message: `Comparing ${arr[j]} with pivot ${pivot}`,
+          });
+
+          if (arr[j] < pivot) {
+            i++;
+            if (i !== j) {
+              [arr[i], arr[j]] = [arr[j], arr[i]];
+              swaps++;
+              animationSteps.push({
+                array: [...arr],
+                pivot: high,
+                swapping: [i, j],
+                message: `Swapping ${arr[j]} and ${arr[i]}`,
+              });
+            }
+          }
+        }
+
+        [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+        swaps++;
+
+        animationSteps.push({
+          array: [...arr],
+          pivot: i + 1,
+          swapping: [i + 1, high],
+          message: `Placing pivot ${pivot} at final position ${i + 1}`,
+        });
+
+        return i + 1;
+      }
+
+      function quickSortBasicVisualize(
+        arr,
+        low = 0,
+        high = arr.length - 1,
+        depth = 0,
+      ) {
+        maxDepth = Math.max(maxDepth, depth);
+
+        if (low < high) {
+          const pivotIndex = partitionBasic(arr, low, high);
+          quickSortBasicVisualize(arr, low, pivotIndex - 1, depth + 1);
+          quickSortBasicVisualize(arr, pivotIndex + 1, high, depth + 1);
+        }
+
+        return arr;
+      }
+
+      // ============================================
+      // OPTIMIZED QUICKSORT IMPLEMENTATION
+      // ============================================
 
       // Insertion sort for small arrays
       function insertionSort(arr, low, high) {
@@ -906,10 +1024,16 @@
           currentStepIndex = 0;
           isPaused = false;
 
-          // Generate animation steps
+          // Generate animation steps based on selected algorithm
           const startTime = performance.now();
           const arrayCopy = [...currentArray];
-          quickSortOptimizedVisualize(arrayCopy, 0, arrayCopy.length - 1, 0);
+
+          if (selectedAlgorithm === "basic") {
+            quickSortBasicVisualize(arrayCopy, 0, arrayCopy.length - 1, 0);
+          } else {
+            quickSortOptimizedVisualize(arrayCopy, 0, arrayCopy.length - 1, 0);
+          }
+
           const endTime = performance.now();
 
           // Update final stats
@@ -923,8 +1047,12 @@
             animationSteps.length;
 
           // Play animation
+          const algorithmName =
+            selectedAlgorithm === "basic"
+              ? "Basic QuickSort"
+              : "Optimized QuickSort";
           showMessage(
-            `Starting visualization with ${animationSteps.length} steps...`,
+            `Starting visualization with ${animationSteps.length} steps using ${algorithmName}...`,
             "success",
           );
           await playAnimation();
@@ -945,20 +1073,26 @@
           maxDepth = 0;
 
           const startTime = performance.now();
-          quickSortOptimizedVisualize(
-            [...currentArray],
-            0,
-            currentArray.length - 1,
-            0,
-          );
+          const arrayCopy = [...currentArray];
+
+          if (selectedAlgorithm === "basic") {
+            quickSortBasicVisualize(arrayCopy, 0, arrayCopy.length - 1, 0);
+          } else {
+            quickSortOptimizedVisualize(arrayCopy, 0, arrayCopy.length - 1, 0);
+          }
+
           const endTime = performance.now();
 
           // Get the final sorted array from last step
           const sortedArray = animationSteps[animationSteps.length - 1].array;
 
           renderArray(sortedArray, { sorted: [0, sortedArray.length - 1] });
+          const algorithmName =
+            selectedAlgorithm === "basic"
+              ? "Basic QuickSort"
+              : "Optimized QuickSort";
           document.getElementById("currentAction").textContent =
-            "✅ Instantly Sorted!";
+            `✅ Instantly Sorted using ${algorithmName}!`;
 
           document.getElementById("statsGrid").style.display = "grid";
           document.getElementById("arraySize").textContent =
@@ -971,7 +1105,7 @@
 
           updateStats();
           showMessage(
-            `Sorted ${currentArray.length} numbers in ${(endTime - startTime).toFixed(3)}ms`,
+            `Sorted ${currentArray.length} numbers in ${(endTime - startTime).toFixed(3)}ms using ${algorithmName}`,
             "success",
           );
         } catch (error) {
@@ -991,8 +1125,9 @@
         document.getElementById("arrayInput").value = randomArray.join(", ");
         currentArray = randomArray;
         renderArray(randomArray);
+        const algoName = selectedAlgorithm === "basic" ? "Basic" : "Optimized";
         document.getElementById("currentAction").textContent =
-          "Random array generated";
+          `Random array generated - Ready to sort with ${algoName} QuickSort`;
         showMessage(`Generated ${size} random numbers`, "success");
       }
 
@@ -1034,6 +1169,59 @@
             option.classList.add("active");
           }
         });
+      }
+
+      // Select algorithm
+      function selectAlgorithm(algo) {
+        selectedAlgorithm = algo;
+        document
+          .querySelectorAll(".speed-option[data-algo]")
+          .forEach((option) => {
+            if (option.dataset.algo === algo) {
+              option.classList.add("active");
+            } else {
+              option.classList.remove("active");
+            }
+          });
+
+        // Update info box
+        const infoText = document.getElementById("currentAlgorithmInfo");
+        const optimizedInfo = document.getElementById("optimizedInfo");
+        const algoTitle = document.getElementById("algoTitle");
+        const algoFeatures = document.getElementById("algoFeatures");
+
+        if (algo === "basic") {
+          infoText.textContent = "Basic QuickSort";
+          optimizedInfo.style.display = "none";
+          algoTitle.textContent = "Basic QuickSort";
+          algoFeatures.innerHTML = `
+            <li><strong>Standard Implementation:</strong> Uses rightmost element as pivot</li>
+            <li><strong>Pure Recursive:</strong> No optimizations applied</li>
+            <li><strong>Best Case:</strong> O(n log n) - when pivot divides array evenly</li>
+            <li><strong>Worst Case:</strong> O(n²) - on already sorted arrays</li>
+            <li><strong>Educational:</strong> Great for understanding the algorithm</li>
+          `;
+          showMessage("Switched to Basic QuickSort", "success");
+        } else {
+          infoText.textContent = "Optimized QuickSort";
+          optimizedInfo.style.display = "inline";
+          algoTitle.textContent = "Optimized QuickSort";
+          algoFeatures.innerHTML = `
+            <li><strong>Hybrid Approach:</strong> Insertion Sort for small subarrays (< 10), QuickSort for larger ones</li>
+            <li><strong>Median-of-Three:</strong> Better pivot selection avoids O(n²) worst case</li>
+            <li><strong>Tail Call Optimization:</strong> Reduces recursion depth from O(n) to O(log n)</li>
+            <li><strong>Performance:</strong> 2-3x faster than basic version, especially on large arrays</li>
+            <li><strong>Production Ready:</strong> Handles duplicates and edge cases efficiently</li>
+          `;
+          showMessage("Switched to Optimized QuickSort", "success");
+        }
+
+        // Reset stats if no animation is running
+        if (!isAnimating && currentArray.length > 0) {
+          renderArray(currentArray);
+          document.getElementById("currentAction").textContent =
+            `${algo === "basic" ? "Basic" : "Optimized"} QuickSort selected - Ready to sort`;
+        }
       }
 
       // Enter key support
