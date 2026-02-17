@@ -2,6 +2,8 @@
 
 > A comprehensive journey from basic algorithm implementation to production-ready, optimized sorting solutions with professional-grade benchmarking tools - Built with GitHub Copilot assistance.
 
+**🚀 [Live Demo - Interactive Visualizer](https://abdallagaber.github.io/GenAI-Lab/)**
+
 ## 📋 Table of Contents
 
 - [Project Overview](#project-overview)
@@ -23,7 +25,7 @@ This project demonstrates a complete software development lifecycle for sorting 
 - ✅ **Basic & Optimized Implementations** - From learning to production-ready code
 - ✅ **Comprehensive Testing** - 184 unit tests with Jest
 - ✅ **Performance Benchmarking** - Professional-grade tools comparable to Python's timeit
-- ✅ **Interactive Visualizations** - Step-by-step algorithm animations
+- ✅ **Interactive Visualizations** - Step-by-step algorithm animations ([Try it live!](https://abdallagaber.github.io/GenAI-Lab/))
 - ✅ **Extensive Documentation** - 5,000+ lines across 8 detailed guides
 
 ### What Makes This Project Unique
@@ -255,7 +257,7 @@ npm test
 - Designed responsive layout
 - Implemented state tracking
 
-🎨 **Try It:** Open [quicksort-visualizer-enhanced.html](quicksort-visualizer-enhanced.html)
+🎨 **Try It:** Open [index.html](https://abdallagaber.github.io/GenAI-Lab/)
 
 ---
 
@@ -380,7 +382,7 @@ npm run test:watch
 
 ### Open Interactive Visualizer
 
-Open [quicksort-visualizer-enhanced.html](quicksort-visualizer-enhanced.html) in your browser to see:
+Open [index.html](https://abdallagaber.github.io/GenAI-Lab/) in your browser to see:
 
 - Step-by-step sorting animation
 - Color-coded algorithm states
@@ -620,7 +622,7 @@ GenAI/
 ├── package.json                          # NPM configuration
 │
 ├── quicksort-visualizer.html             # Basic visualizer
-└── quicksort-visualizer-enhanced.html    # Advanced visualizer
+└── index.html                            # Advanced visualizer
 ```
 
 ### File Sizes Summary
